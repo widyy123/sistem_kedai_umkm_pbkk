@@ -1,58 +1,73 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# KedaiKita
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplikasi web Laravel untuk kebutuhan inventaris, peringatan stok minimum, pemesanan, dan antrean di KedaiKita (Project Akhir PBKK). Awalnya proses di kedai masih mengandalkan pencatatan manual yang rawan selisih stok dan antrean kurang terpantau, lalu dirapikan ke alur web dengan transaksi database (`DB::transaction`) supaya penyimpanan pesanan dan pemotongan stok jalan bersamaan.
 
-## About Laravel
+## Ringkasan Fitur & Struktur
+- **Sisi Pelanggan (`user`)**: lihat menu dan sisa stok, buat pesanan (tunai/QRIS), cek nomor antrean (`KD-xxx`), dan buka riwayat pesanan.
+- **Sisi Admin / Kasir (`admin`)**: CRUD menu dan restok, pantau peringatan stok minimum (`stok_minimum`), update status pesanan/pembayaran, dan cek rekap transaksi selesai.
+- **Relasi & Validasi**: autentikasi bawaan Laravel, `RoleMiddleware`, `StorePesananRequest`, serta relasi `users` -> `pesanans` -> `detail_pesanans` <- `menus`.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Kebutuhan Lokal
+- PHP 8.2+ & Composer
+- Node.js & NPM
+- MySQL / MariaDB (schema lokal: `db_kedaikita`)
+- Git
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Cara Menjalankan
+1. Clone repo:
+   ```bash
+   git clone https://github.com/widyy123/sistem_kedai_umkm_pbkk.git
+   cd sistem_kedai_umkm_pbkk
+   ```
+2. Salin `.env` dan generate key:
+   ```bash
+   cp .env.example .env
+   php artisan key:generate
+   ```
+3. Buat database `db_kedaikita` di MySQL (`CREATE DATABASE IF NOT EXISTS db_kedaikita;`), lalu isi `DB_*` di `.env`:
+   ```env
+   DB_CONNECTION=mysql
+   DB_HOST=127.0.0.1
+   DB_PORT=3306
+   DB_DATABASE=db_kedaikita
+   DB_USERNAME=root
+   DB_PASSWORD=
+   ```
+4. Install dependensi:
+   ```bash
+   composer install
+   npm install
+   ```
+5. Migrasi dan seed data awal:
+   ```bash
+   php artisan migrate --seed
+   ```
+6. Build aset dan jalankan server:
+   ```bash
+   npm run build
+   php artisan serve
+   ```
+   Untuk edit tampilan sambil jalan, `php artisan serve` dan `npm run dev` bisa dipisah di dua terminal.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Akun Admin (Seeder Lokal)
+Diambil dari `database/seeders/DatabaseSeeder.php` (hanya untuk kebutuhan lokal/tugas; ganti atau batasi kalau repo dipakai di luar penilaian):
 
-## Learning Laravel
+| Nama | Email | Password | Role |
+| :--- | :--- | :--- | :--- |
+| Widya Rustri Pratiwi | `pratiwiiwidya116@gmail.com` | `W123456` | `admin` |
+| Aisyah Azzahra | `aisyahazzahra@gmail.com` | `A1234567` | `admin` |
+| Afifah Chairunnisya | `afifahchairunnisya@gmail.com` | `F12345678` | `admin` |
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
+## Pengujian
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+php artisan test
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+## Pembagian Tugas Tim
+Mengikuti pembagian peran di panduan PBKK (semua anggota tetap ikut review alur dan siap tanya jawab individu):
 
-## Contributing
-
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+| Anggota | Peran | Cakupan Kerja di KedaiKita |
+| :--- | :--- | :--- |
+| **Widya Rustri Pratiwi** | Backend & Data | Migrasi & seeder (`DatabaseSeeder`, `MenuSeeder`), model/relasi (`User`, `Menu`, `Pesanan`, `DetailPesanan`), `RoleMiddleware`, `StorePesananRequest`, transaksi stok & antrean, repo/Git, serta sinkronisasi ERD & Class Diagram. |
+| **Aisyah Azzahra** | Frontend & Integrasi | Blade views (`resources/views/user/*`, `admin/*`, `auth/*`, `layouts/app.blade.php`), styling & Vite, alur form/antrean, menjaga `name="..."` dan `id` tetap cocok dengan validasi backend. |
+| **Afifah Chairunnisya** | QA & Dokumentasi | Skenario uji (normal, input invalid, akses terlarang, batas) termasuk `AntreanEstimasiTest`, uji 2 pengguna + metrik sebelum/sesudah & revisi, `README.md`, laporan 5-8 halaman, slide (maks. 8), logbook & refleksi. |
