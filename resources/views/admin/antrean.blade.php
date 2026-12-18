@@ -30,15 +30,16 @@
     {{-- Header layar kasir --}}
     <div class="rounded-3xl bg-gradient-to-r from-coffee-dark via-coffee to-stone-800 text-white p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm no-print">
         <div>
-            <h1 class="text-2xl font-extrabold">Kasir KedaiKita</h1>
-            <p class="text-sm text-stone-200 mt-0.5">
+            <span class="inline-block text-[11px] font-bold uppercase tracking-wider text-amber-300/90 mb-1">Panel Kasir</span>
+            <h1 class="text-2xl font-extrabold tracking-tight">Kasir KedaiKita</h1>
+            <p class="text-sm text-stone-200 mt-0.5 tabular-nums">
                 {{ $aktifList->count() }} aktif • {{ $historiList->count() }} selesai • Total Rp {{ number_format($totalOmzetSemua, 0, ',', '.') }}
             </p>
         </div>
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-2 shrink-0">
             <button type="button"
                     id="btnCetakLaporan"
-                    class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-stone-950 text-sm font-extrabold transition">
+                    class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-stone-950 text-sm font-extrabold shadow-xs transition cursor-pointer">
                 Cetak Laporan
             </button>
             <a href="{{ route('admin.menus.index') }}"
@@ -52,7 +53,9 @@
     <section class="space-y-3 no-print">
         <div class="flex items-center justify-between">
             <h2 class="text-sm font-extrabold uppercase tracking-wider text-stone-700">Antrean Aktif</h2>
-            <span class="text-xs font-semibold text-stone-500">{{ $aktifList->count() }} pesanan</span>
+            <span class="text-xs font-semibold text-stone-600 bg-white border border-stone-200 px-2.5 py-0.5 rounded-full tabular-nums">
+                {{ $aktifList->count() }} pesanan
+            </span>
         </div>
 
         <div class="space-y-2.5">
@@ -68,18 +71,22 @@
                     $badge = $statusTampil === 'Menunggu'
                         ? 'bg-amber-100 text-amber-900'
                         : 'bg-blue-100 text-blue-900';
+                    $accentBorder = $statusTampil === 'Menunggu'
+                        ? 'border-l-4 border-l-amber-400'
+                        : 'border-l-4 border-l-blue-500';
                 @endphp
 
-                <div class="bg-white rounded-2xl border border-stone-200 px-5 py-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
-                    <div class="space-y-1">
+                <div class="bg-white rounded-2xl border border-stone-200 {{ $accentBorder }} px-5 py-4 flex flex-col md:flex-row md:items-center justify-between gap-3.5 shadow-2xs transition hover:border-stone-300">
+                    <div class="space-y-1 min-w-0">
                         <div class="flex flex-wrap items-center gap-2">
-                            <span class="font-extrabold text-stone-900">{{ $kode }}</span>
-                            <span class="text-sm font-bold text-stone-700">{{ $namaPelanggan }}</span>
+                            <span class="font-extrabold text-stone-900 tabular-nums">{{ $kode }}</span>
+                            <span class="text-sm font-bold text-stone-800">{{ $namaPelanggan }}</span>
                             <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold {{ $badge }}">{{ $statusTampil }}</span>
                         </div>
                         <p class="text-xs text-stone-400">Masuk • {{ $waktuMasuk }} WIB</p>
                         <p class="text-xs font-medium text-stone-700">
-                            Rp {{ number_format($pesanan->total_harga, 0, ',', '.') }} •
+                            <span class="font-bold text-stone-900 tabular-nums">Rp {{ number_format($pesanan->total_harga, 0, ',', '.') }}</span>
+                            <span class="text-stone-400 mx-1">•</span>
                             @foreach($pesanan->detailPesanans as $detail)
                                 {{ $detail->menu->nama_menu ?? 'Menu' }} ×{{ $detail->jumlah }}{{ !$loop->last ? ', ' : '' }}
                             @endforeach
@@ -92,7 +99,7 @@
                             @method('PATCH')
                             <input type="hidden" name="status" value="Diproses">
                             <input type="hidden" name="status_pembayaran" value="Lunas">
-                            <button type="submit" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-stone-950 text-xs font-extrabold">
+                            <button type="submit" class="w-full md:w-auto px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-stone-950 text-xs font-extrabold transition cursor-pointer">
                                 Terima & Masak
                             </button>
                         </form>
@@ -102,7 +109,7 @@
                             @method('PATCH')
                             <input type="hidden" name="status" value="Selesai">
                             <input type="hidden" name="status_pembayaran" value="Lunas">
-                            <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">
+                            <button type="submit" class="w-full md:w-auto px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition cursor-pointer">
                                 Selesai
                             </button>
                         </form>
@@ -120,18 +127,18 @@
     <section class="space-y-3 pt-2 no-print">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div class="flex items-center gap-2.5">
-                <h2 class="text-sm font-extrabold uppercase tracking-wider text-stone-600">Histori Pemesanan</h2>
-                <span id="historiCountLabel" class="text-xs font-semibold text-stone-500">
+                <h2 class="text-sm font-extrabold uppercase tracking-wider text-stone-700">Histori Pemesanan</h2>
+                <span id="historiCountLabel" class="text-xs font-semibold text-stone-600 bg-white border border-stone-200 px-2.5 py-0.5 rounded-full tabular-nums">
                     {{ $historiList->count() }} selesai
                 </span>
             </div>
             <input type="text"
                    id="cariHistoriAdmin"
                    placeholder="Cari kode / nama"
-                   class="w-full sm:w-60 rounded-xl border border-stone-300 bg-white px-3.5 py-2 text-sm focus:outline-none focus:border-coffee">
+                   class="w-full sm:w-64 rounded-xl border border-stone-300 bg-white px-3.5 py-2 text-sm text-stone-900 placeholder:text-stone-400 transition focus:outline-none focus:border-coffee focus:ring-2 focus:ring-coffee/15">
         </div>
 
-        <div class="space-y-2.5">
+        <div class="bg-white rounded-2xl border border-stone-200 p-3.5 space-y-2.5 shadow-2xs">
             <div class="flex flex-wrap items-center gap-2">
                 @foreach([
                     'all' => 'Semua',
@@ -140,26 +147,26 @@
                 ] as $mode => $label)
                     <button type="button"
                             data-periode-mode="{{ $mode }}"
-                            class="periode-btn px-3.5 py-1.5 rounded-full text-xs font-bold border transition {{ $mode === 'all' ? 'bg-stone-900 text-white border-stone-900' : 'bg-white text-stone-600 border-stone-200 hover:border-stone-300' }}">
+                            class="periode-btn px-3.5 py-1.5 rounded-full text-xs font-bold border transition cursor-pointer {{ $mode === 'all' ? 'bg-stone-900 text-white border-stone-900' : 'bg-white text-stone-600 border-stone-200 hover:border-stone-300' }}">
                         {{ $label }}
                     </button>
                 @endforeach
             </div>
 
-            <div id="rangePickerBox" class="hidden flex-wrap items-center gap-2.5 pt-0.5">
+            <div id="rangePickerBox" class="hidden flex-wrap items-center gap-3 pt-2 border-t border-stone-100">
                 <label class="flex items-center gap-2 text-xs font-semibold text-stone-600">
                     <span>Mulai</span>
                     <input type="date"
                            id="tglMulai"
                            value="{{ $defaultMulai }}"
-                           class="rounded-xl border border-stone-300 bg-white px-3 py-1.5 text-xs font-medium text-stone-800 focus:outline-none focus:border-coffee">
+                           class="rounded-xl border border-stone-300 bg-white px-3 py-1.5 text-xs font-medium text-stone-800 focus:outline-none focus:border-coffee focus:ring-2 focus:ring-coffee/15">
                 </label>
                 <label class="flex items-center gap-2 text-xs font-semibold text-stone-600">
                     <span>Sampai</span>
                     <input type="date"
                            id="tglSelesai"
                            value="{{ $defaultSampai }}"
-                           class="rounded-xl border border-stone-300 bg-white px-3 py-1.5 text-xs font-medium text-stone-800 focus:outline-none focus:border-coffee">
+                           class="rounded-xl border border-stone-300 bg-white px-3 py-1.5 text-xs font-medium text-stone-800 focus:outline-none focus:border-coffee focus:ring-2 focus:ring-coffee/15">
                 </label>
             </div>
         </div>
@@ -178,19 +185,21 @@
                         ->implode(', ');
                 @endphp
 
-                <div class="histori-pesanan-card bg-white rounded-2xl border border-stone-200 px-5 py-4 flex flex-col md:flex-row md:items-center justify-between gap-3"
+                <div class="histori-pesanan-card bg-white rounded-2xl border border-stone-200 px-5 py-4 flex flex-col md:flex-row md:items-center justify-between gap-3 transition hover:border-stone-300"
                      data-search="{{ strtolower($kode . ' ' . $namaPelanggan) }}"
                      data-date="{{ $tglIso }}"
                      data-total="{{ $hargaAngka }}">
                     <div class="space-y-1">
                         <div class="flex flex-wrap items-center gap-2">
-                            <span class="font-extrabold text-stone-900">{{ $kode }}</span>
-                            <span class="text-sm font-bold text-stone-700">{{ $namaPelanggan }}</span>
+                            <span class="font-extrabold text-stone-900 tabular-nums">{{ $kode }}</span>
+                            <span class="text-sm font-bold text-stone-800">{{ $namaPelanggan }}</span>
                             <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-900">Selesai</span>
                         </div>
                         <p class="text-xs text-stone-400">Selesai • {{ $waktuSelesai }} WIB</p>
                         <p class="text-xs font-medium text-stone-700">
-                            Rp {{ number_format($hargaAngka, 0, ',', '.') }} • {{ $itemsText }}
+                            <span class="font-bold text-stone-900 tabular-nums">Rp {{ number_format($hargaAngka, 0, ',', '.') }}</span>
+                            <span class="text-stone-400 mx-1">•</span>
+                            {{ $itemsText }}
                         </p>
                     </div>
                 </div>
@@ -205,12 +214,12 @@
             Tidak ada histori yang cocok dengan filter yang dipilih.
         </div>
 
-        <div class="bg-white rounded-2xl border border-stone-200 px-5 py-4 flex items-center justify-between">
+        <div class="bg-cream/40 rounded-2xl border border-stone-200 px-5 py-4 flex items-center justify-between gap-4">
             <div>
-                <p id="historiFooterLabel" class="text-xs font-semibold text-stone-500">Total Periode (Semua Data)</p>
-                <p id="historiFooterCount" class="text-xs text-stone-400">{{ $historiList->count() }} transaksi selesai</p>
+                <p id="historiFooterLabel" class="text-xs font-semibold text-stone-600">Total Periode (Semua Data)</p>
+                <p id="historiFooterCount" class="text-xs text-stone-500 tabular-nums">{{ $historiList->count() }} transaksi selesai</p>
             </div>
-            <p id="historiFooterTotal" class="text-base font-extrabold text-stone-900">
+            <p id="historiFooterTotal" class="text-lg font-extrabold text-stone-900 tabular-nums">
                 Rp {{ number_format($totalHistoriAwal, 0, ',', '.') }}
             </p>
         </div>
@@ -381,7 +390,7 @@ document.addEventListener('DOMContentLoaded', () => {
         btn.addEventListener('click', () => {
             mode = btn.dataset.periodeMode || 'all';
             modeButtons.forEach((b) => {
-                b.className = 'periode-btn px-3.5 py-1.5 rounded-full text-xs font-bold border transition ' +
+                b.className = 'periode-btn px-3.5 py-1.5 rounded-full text-xs font-bold border transition cursor-pointer ' +
                     (b === btn
                         ? 'bg-stone-900 text-white border-stone-900'
                         : 'bg-white text-stone-600 border-stone-200 hover:border-stone-300');
